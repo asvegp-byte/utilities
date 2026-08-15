@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contractor Code-Compliance Calculators</title>
+<style>
+:root{--navy:#1f3864;--band:#2e5496;--light:#d9e2f3;--grey:#595959}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f6f8;color:#111}
+header{background:var(--navy);color:#fff;padding:26px 22px}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;color:var(--light);font-size:14px}
+main{max-width:900px;margin:0 auto;padding:24px 22px 60px}
+a.card{display:block;background:#fff;border:1px solid #d0d4dc;border-left:6px solid var(--band);border-radius:6px;
+ padding:16px 20px;margin:14px 0;text-decoration:none;color:#111}
+a.card:hover{border-left-color:var(--navy);box-shadow:0 2px 8px rgba(31,56,100,.15)}
+a.card h2{margin:0 0 4px;font-size:18px;color:var(--navy)}
+a.card p{margin:0;font-size:13.5px;color:var(--grey)}
+.pill{display:inline-block;background:var(--light);border-radius:3px;padding:1px 8px;font-size:11px;color:var(--navy);font-weight:bold;margin-left:8px}
+.warn{background:#fce4d6;border:1px solid #e2a37a;border-radius:6px;padding:12px 16px;font-size:13px;margin-top:22px}
+footer{max-width:900px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--grey)}
+</style>
+</head>
+<body>
+<header>
+ <h1>Contractor Code-Compliance Calculators</h1>
+ <p>Planning tools that show their work — every result carries the code section or table a human should verify it against.</p>
+</header>
+<main>
+ <a class="card" href="gas.html"><h2>Gas Piping Sizer <span class="pill">2018 IFGC 402.4.1</span></h2>
+  <p>Longest-length method for natural gas. Appliance demand, section-by-section sizing against Schedule 40 and copper capacity tables, pass/fail with spare capacity, printable verification sheet.</p></a>
+ <a class="card" href="electrical.html"><h2>HVAC Branch Circuit Checker <span class="pill">2017 NEC 440 / 310</span></h2>
+  <p>MCA-driven conductor sizing at 75°C, existing breaker vs MOCP, existing-conductor re-pull verdict, ambient correction, voltage drop, EGC size, receptacle and disconnect reminders.</p></a>
+ <a class="card" href="airflow.html"><h2>Airflow & Building Balance Checker <span class="pill">2018 IMC 403 / TAB</span></h2>
+  <p>Design supply from CFM/ton, OA fraction, measured-vs-design verdicts at your TAB tolerance, exhaust reconciliation and a net building pressure verdict.</p></a>
+ <div class="warn"><b>Read this once:</b> these are planning aids written by a contractor for contractors. They are not engineering, they do not replace the printed code, and every jurisdiction amends its codes — the City of Show Low, for example, publishes its own gas test specification. The verification block at the bottom of each tool lists exactly what a plans examiner will check. If a number matters, look it up.</div>
+</main>
+<footer>Static HTML — no accounts, no tracking, nothing leaves your browser. Host anywhere (GitHub Pages works as-is).</footer>
+</body>
+</html>

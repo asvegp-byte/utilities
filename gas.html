@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas Piping Sizer — IFGC 402.4.1 Longest Length Method</title>
+<style>
+:root{--navy:#1f3864;--band:#2e5496;--light:#d9e2f3;--yel:#fff3cd;--warn:#fce4d6;--ok:#e2efda;--grey:#595959}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f6f8;color:#111;font-size:15px}
+header{background:var(--navy);color:#fff;padding:14px 22px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:var(--light);font-size:13px}
+main{max-width:1080px;margin:0 auto;padding:18px 22px 60px}
+section{background:#fff;border:1px solid #d0d4dc;border-radius:6px;margin:16px 0;overflow:hidden}
+section>h2{background:var(--band);color:#fff;font-size:15px;margin:0;padding:8px 14px}
+.body{padding:14px}
+label{display:block;font-size:12px;color:var(--grey);margin-bottom:2px}
+input,select{font:inherit;padding:6px 8px;border:1px solid #b9bfca;border-radius:4px;width:100%}
+input.field{background:var(--yel)}
+.grid{display:grid;gap:12px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{background:var(--light);padding:6px 8px;border:1px solid #c4cbd6;text-align:center}
+td{padding:5px 8px;border:1px solid #d6dae2;text-align:center}
+td.l{text-align:left}
+td input,td select{padding:4px 6px}
+.pass{background:var(--ok);font-weight:bold}
+.fail{background:var(--warn);color:#a30000;font-weight:bold}
+.big{font-size:17px;font-weight:bold}
+.note{font-size:12px;color:var(--grey);font-style:italic;margin-top:8px}
+.cite{display:inline-block;background:var(--light);border-radius:3px;padding:1px 7px;font-size:11px;color:var(--navy);font-weight:bold;margin-left:6px;white-space:nowrap}
+.warnbox{background:var(--warn);border:1px solid #e2a37a;border-radius:5px;padding:10px 14px;margin:12px 0;font-size:13px}
+button{background:var(--navy);color:#fff;border:0;border-radius:5px;padding:9px 18px;font:inherit;cursor:pointer}
+button.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--grey)}
+@media print{header{background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#333}
+ button{display:none}body{background:#fff}section{break-inside:avoid;border-color:#999}
+ .verifyonly{display:block!important}}
+.verifyonly{display:none}
+</style>
+</head>
+<body>
+<header>
+ <h1>Gas Piping Sizer — Longest Length Method</h1>
+ <p>2018 IFGC §402.4.1 &nbsp;•&nbsp; Natural gas &nbsp;•&nbsp; Planning aid — every output cites the table a reviewer should check it against</p>
+</header>
+<main>
+
+<section><h2>1 &nbsp;System parameters</h2><div class="body">
+ <div class="grid g4">
+  <div><label>System pressure</label>
+   <select id="press" onchange="calc()">
+    <option value="lp" selected>Low pressure — less than 2 psi (7 in. w.c. typical)</option>
+    <option value="hp">2 psi or greater — STOP, see note</option>
+   </select></div>
+  <div><label>Allowable pressure drop <span class="cite">Table basis</span></label>
+   <select id="drop" onchange="calc()"><option value="0.5" selected>0.5 in. w.c.</option></select></div>
+  <div><label>Heating value (BTU/cu ft)</label><input class="field" id="hv" type="number" value="1000" oninput="calc()"></div>
+  <div><label>Specific gravity</label><input id="sg" type="number" value="0.60" disabled></div>
+  <div><label>Measured length, meter to most remote appliance (ft)</label><input class="field" id="len" type="number" placeholder="tape it — do not guess" oninput="calc()"></div>
+  <div><label>Fitting allowance (% added to measured length)</label><input class="field" id="fit" type="number" value="50" oninput="calc()"></div>
+  <div><label>Design length (ft) <span class="cite">IFGC 402.4.1</span></label><input id="dlen" disabled></div>
+  <div><label>Table row used (rounded UP)</label><input id="drow" disabled></div>
+ </div>
+ <div class="warnbox" id="hpwarn" style="display:none"><b>2 psi system:</b> the tables in this tool are for pressures under 2 psi at 0.5 in. w.c. drop — they do not apply. Size the 2-psi trunk with IFGC Table 402.4(6)/(7) (or the applicable elevated-pressure table) and size downstream of each pounds-to-inches regulator as a separate low-pressure system with this tool.</div>
+ <p class="note">Longest-length method: <b>every</b> section is sized using the length from the meter to the <b>most remote</b> appliance — not each section's own length. Rounding up to the next table length is the conservative direction. <span class="cite">IFGC 402.4.1</span></p>
+</div></section>
+
+<section><h2>2 &nbsp;Appliances</h2><div class="body">
+ <table id="apps">
+  <tr><th style="width:34%">Appliance / unit</th><th>Input (MBH)</th><th>Demand (CFH)</th><th></th></tr>
+ </table>
+ <p style="margin:10px 0 0"><button class="sec" onclick="addApp()">+ add appliance</button></p>
+ <p class="note">Demand = input BTU/hr ÷ heating value. Use nameplate <b>input</b>, not output. Total demand: <b id="totdemand">0</b> CFH (<b id="totmbh">0</b> MBH). <span class="cite">IFGC 402.2</span></p>
+</div></section>
+
+<section><h2>3 &nbsp;Pipe sections — meter outward</h2><div class="body">
+ <table id="secs">
+  <tr><th>Sec</th><th style="width:30%">Serves</th><th>Material</th><th>Nominal size</th><th>Cumulative load (MBH)</th><th>Demand (CFH)</th><th>Capacity (CFH)</th><th>Result</th><th></th></tr>
+ </table>
+ <p style="margin:10px 0 0"><button class="sec" onclick="addSec()">+ add section</button>
+ <button onclick="window.print()" style="margin-left:10px">Print / save verification sheet</button></p>
+ <p class="note">Cumulative load = every appliance downstream of that section, not just the one at its end. Capacity from IFGC Table 402.4(2) (Schedule 40 metallic) or 402.4(11)-type copper values at the design length row. <span class="cite">IFGC Table 402.4(2)</span></p>
+</div></section>
+
+<section><h2>4 &nbsp;Reviewer verification block</h2><div class="body">
+ <div id="verify" style="font-size:13.5px">Enter data above to generate the verification summary.</div>
+ <div class="warnbox" style="margin-top:12px"><b>Verify before relying on this:</b> capacities are transcribed from the 2018 IFGC capacity tables (0.5 in. w.c. drop, 0.60 SG). A plans examiner checks: (1) design length row, (2) each section's cumulative demand, (3) each capacity cell against the printed table, (4) shutoff valve within 6 ft in the same space — IFGC 409.5.1, (5) sediment trap downstream of shutoff — IFGC 408.4, (6) outdoor piping support and corrosion protection — IFGC 404.9 / 404.11, 407, 415.</div>
+</div></section>
+
+</main>
+<footer>Planning aid only — not a substitute for design by a qualified person or review by the AHJ. Confirm local amendments (e.g., City of Show Low gas test: 3 psi / 10 min on a 1/10-lb increment gauge). No data leaves this page; everything runs in your browser.</footer>
+<script>
+const LEN=[10,20,30,40,50,60,70,80,90,100,125,150,175,200];
+const STEEL_SIZES=["1/2","3/4","1","1-1/4","1-1/2","2","2-1/2","3"];
+const STEEL=[[172,360,678,1390,2090,4020,6400,11300],[118,247,466,957,1430,2760,4400,7780],
+[95,199,374,768,1150,2220,3530,6250],[81,170,320,657,985,1900,3020,5350],
+[72,151,284,583,873,1680,2680,4740],[65,137,257,528,791,1520,2430,4290],
+[60,126,237,486,728,1400,2230,3950],[56,117,220,452,677,1300,2080,3670],
+[52,110,207,424,635,1220,1950,3450],[50,104,195,400,600,1160,1840,3260],
+[44,92,173,355,532,1020,1630,2890],[40,83,157,322,482,928,1480,2610],
+[37,77,144,296,443,854,1360,2410],[34,71,134,275,412,794,1270,2240]];
+const COP_SIZES=["1/2","3/4","1","1-1/4"];
+const COPPER=[[111,329,677,1200],[76,226,465,825],[61,181,374,663],[53,155,320,567],
+[47,138,284,502],[42,125,257,455],[39,115,237,419],[36,107,220,389],
+[34,100,207,365],[32,95,195,345],[28,84,173,306],[26,76,157,277],
+[24,70,144,255],[22,65,134,237]];
+
+let apps=[["RTU-1 (5 ton)",100],["RTU-2 (7.5 ton)",180],["RTU-3 (5 ton)",100]];
+let secs=[["A","Meter to first tee (all units)","steel","1-1/4",380],
+          ["B","Branch to 7.5-ton","steel","3/4",180],
+          ["C","Main after first tee","steel","1",200],
+          ["D","Branch to 5-ton #1","steel","3/4",100],
+          ["E","Branch to 5-ton #2","steel","3/4",100]];
+
+function addApp(){apps.push(["",""]);render()}
+function addSec(){secs.push([String.fromCharCode(65+secs.length),"","steel","",""]);render()}
+function delApp(i){apps.splice(i,1);render()}
+function delSec(i){secs.splice(i,1);render()}
+
+function render(){
+ const at=document.getElementById('apps');
+ at.innerHTML='<tr><th style="width:34%">Appliance / unit</th><th>Input (MBH)</th><th>Demand (CFH)</th><th></th></tr>';
+ apps.forEach((a,i)=>{
+  at.innerHTML+=`<tr><td class="l"><input class="field" value="${a[0]}" oninput="apps[${i}][0]=this.value"></td>
+  <td><input class="field" type="number" value="${a[1]}" oninput="apps[${i}][1]=this.value;calc()"></td>
+  <td id="acfh${i}">—</td><td><button class="sec" onclick="delApp(${i})">✕</button></td></tr>`;});
+ const st=document.getElementById('secs');
+ st.innerHTML='<tr><th>Sec</th><th style="width:30%">Serves</th><th>Material</th><th>Nominal size</th><th>Cumulative load (MBH)</th><th>Demand (CFH)</th><th>Capacity (CFH)</th><th>Result</th><th></th></tr>';
+ secs.forEach((s,i)=>{
+  const sizes=(s[2]==='copper'?COP_SIZES:STEEL_SIZES).map(z=>`<option ${z===s[3]?'selected':''}>${z}</option>`).join('');
+  st.innerHTML+=`<tr><td><b>${s[0]}</b></td>
+  <td class="l"><input class="field" value="${s[1]}" oninput="secs[${i}][1]=this.value"></td>
+  <td><select onchange="secs[${i}][2]=this.value;secs[${i}][3]='';render();calc()"><option value="steel" ${s[2]==='steel'?'selected':''}>Sch 40 steel</option><option value="copper" ${s[2]==='copper'?'selected':''}>Copper</option></select></td>
+  <td><select onchange="secs[${i}][3]=this.value;calc()"><option value=""></option>${sizes}</select></td>
+  <td><input class="field" type="number" value="${s[4]}" oninput="secs[${i}][4]=this.value;calc()"></td>
+  <td id="scfh${i}">—</td><td id="scap${i}">—</td><td id="sres${i}">—</td>
+  <td><button class="sec" onclick="delSec(${i})">✕</button></td></tr>`;});
+ calc();
+}
+
+function calc(){
+ const hp=document.getElementById('press').value==='hp';
+ document.getElementById('hpwarn').style.display=hp?'block':'none';
+ const hv=+document.getElementById('hv').value||1000;
+ const len=+document.getElementById('len').value||0;
+ const fit=(+document.getElementById('fit').value||0)/100;
+ const dlen=len?len*(1+fit):0;
+ document.getElementById('dlen').value=dlen?dlen.toFixed(0):'';
+ let row=-1;
+ if(dlen){for(let i=0;i<LEN.length;i++){if(LEN[i]>=dlen){row=i;break;}}}
+ document.getElementById('drow').value= dlen? (row<0?'OVER 200 FT — printed table':LEN[row]+' ft row') : '';
+ let tot=0,totm=0;
+ apps.forEach((a,i)=>{const m=+a[1]||0;const c=m*1000/hv;totm+=m;tot+=c;
+  const el=document.getElementById('acfh'+i); if(el) el.textContent=m?c.toFixed(0):'—';});
+ document.getElementById('totdemand').textContent=tot.toFixed(0);
+ document.getElementById('totmbh').textContent=totm.toFixed(0);
+ let lines=[];
+ secs.forEach((s,i)=>{
+  const m=+s[4]||0; const c=m*1000/hv;
+  const cEl=document.getElementById('scfh'+i), capEl=document.getElementById('scap'+i), rEl=document.getElementById('sres'+i);
+  if(cEl) cEl.textContent=m?c.toFixed(0):'—';
+  let cap=null;
+  if(row>=0&&s[3]&&!hp){
+   const sizes=s[2]==='copper'?COP_SIZES:STEEL_SIZES;
+   const tbl=s[2]==='copper'?COPPER:STEEL;
+   const j=sizes.indexOf(s[3]); if(j>=0) cap=tbl[row][j];
+  }
+  if(capEl) capEl.textContent=cap!==null?cap:'—';
+  if(rEl){
+   if(cap!==null&&m){
+    const ok=cap>=c;
+    rEl.textContent=ok?('PASS  +'+((cap/c-1)*100).toFixed(0)+'%'):'FAIL — upsize';
+    rEl.className=ok?'pass':'fail';
+    lines.push(`Section ${s[0]} (${s[1]||'—'}): ${s[3]}" ${s[2]}, demand ${c.toFixed(0)} CFH vs capacity ${cap} CFH at ${LEN[row]} ft — ${ok?'PASS':'FAIL'} <span class="cite">IFGC Table 402.4(${s[2]==='copper'?'11':'2'}), ${LEN[row]} ft row</span>`);
+   } else {rEl.textContent='—';rEl.className='';}
+  }
+ });
+ const v=document.getElementById('verify');
+ if(lines.length&&dlen){
+  v.innerHTML=`<p><b>Method:</b> Longest length <span class="cite">IFGC 402.4.1</span> &nbsp; <b>Design length:</b> ${len} ft measured × ${(1+fit).toFixed(2)} fittings = ${dlen.toFixed(0)} ft → ${row<0?'OVER TABLE':LEN[row]+' ft table row'} &nbsp; <b>Basis:</b> <2 psi, 0.5 in. w.c. drop, 0.60 SG, ${hv} BTU/cu ft</p><p><b>Total connected demand:</b> ${totm.toFixed(0)} MBH = ${tot.toFixed(0)} CFH</p>`+lines.map(l=>`<p style="margin:4px 0">${l}</p>`).join('');
+ } else v.innerHTML='Enter measured length, appliance inputs and section data to generate the verification summary.';
+}
+render();
+</script>
+</body>
+</html>

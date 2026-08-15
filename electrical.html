@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HVAC Branch Circuit Checker — NEC 440 / 310</title>
+<style>
+:root{--navy:#1f3864;--band:#2e5496;--light:#d9e2f3;--yel:#fff3cd;--warn:#fce4d6;--ok:#e2efda;--grey:#595959}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f6f8;color:#111;font-size:15px}
+header{background:var(--navy);color:#fff;padding:14px 22px}
+header h1{margin:0;font-size:20px}
+header p{margin:4px 0 0;color:var(--light);font-size:13px}
+main{max-width:1080px;margin:0 auto;padding:18px 22px 60px}
+section{background:#fff;border:1px solid #d0d4dc;border-radius:6px;margin:16px 0;overflow:hidden}
+section>h2{background:var(--band);color:#fff;font-size:15px;margin:0;padding:8px 14px}
+.body{padding:14px}
+label{display:block;font-size:12px;color:var(--grey);margin-bottom:2px}
+input,select{font:inherit;padding:6px 8px;border:1px solid #b9bfca;border-radius:4px;width:100%}
+input.field,select.field{background:var(--yel)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:6px}
+th{background:var(--light);padding:6px 8px;border:1px solid #c4cbd6}
+td{padding:6px 8px;border:1px solid #d6dae2;text-align:center}
+td.l,th.l{text-align:left}
+.pass{background:var(--ok);font-weight:bold}
+.fail{background:var(--warn);color:#a30000;font-weight:bold}
+.warnj{background:var(--yel);font-weight:bold}
+.cite{display:inline-block;background:var(--light);border-radius:3px;padding:1px 7px;font-size:11px;color:var(--navy);font-weight:bold;margin-left:6px;white-space:nowrap}
+.warnbox{background:var(--warn);border:1px solid #e2a37a;border-radius:5px;padding:10px 14px;margin:12px 0;font-size:13px}
+.note{font-size:12px;color:var(--grey);font-style:italic;margin-top:8px}
+button{background:var(--navy);color:#fff;border:0;border-radius:5px;padding:9px 18px;font:inherit;cursor:pointer}
+footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--grey)}
+@media print{header{background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#333}button{display:none}body{background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+ <h1>HVAC Branch Circuit Checker</h1>
+ <p>2017 NEC Articles 440, 310, 210 &nbsp;•&nbsp; Copper conductors, 75°C terminations &nbsp;•&nbsp; Planning aid with per-line code citations</p>
+</header>
+<main>
+
+<section><h2>1 &nbsp;Unit nameplate & circuit data</h2><div class="body">
+ <div class="grid">
+  <div><label>Unit tag</label><input class="field" id="tag" value="RTU-1"></div>
+  <div><label>MCA — minimum circuit ampacity (A) <span class="cite">nameplate</span></label><input class="field" id="mca" type="number" value="35" oninput="calc()"></div>
+  <div><label>MOCP — max fuse / breaker (A) <span class="cite">nameplate</span></label><input class="field" id="mocp" type="number" value="50" oninput="calc()"></div>
+  <div><label>System voltage</label>
+   <select class="field" id="volt" onchange="calc()">
+    <option value="208-3" selected>208 V, 3-phase</option><option value="230-3">230 V, 3-phase</option>
+    <option value="460-3">460 V, 3-phase</option><option value="208-1">208 V, 1-phase</option><option value="230-1">230 V, 1-phase</option>
+   </select></div>
+  <div><label>One-way circuit length (ft)</label><input class="field" id="clen" type="number" value="120" oninput="calc()"></div>
+  <div><label>Existing breaker (A) — blank if none</label><input class="field" id="exbrk" type="number" value="40" oninput="calc()"></div>
+  <div><label>Existing conductor size — blank if unknown</label>
+   <select class="field" id="excond" onchange="calc()"><option value="">unknown</option></select></div>
+  <div><label>Ambient / conditions</label><select id="derate" onchange="calc()">
+    <option value="1" selected>No derating (30°C basis)</option>
+    <option value="0.96">Rooftop mild — ×0.96 (36–40°C)</option>
+    <option value="0.91">Hot rooftop — ×0.91 (41–45°C)</option>
+    <option value="0.87">Very hot — ×0.87 (46–50°C)</option></select></div>
+ </div>
+ <p class="note">MCA already includes the 125% factor for the largest motor — do not add it again. Terminations assumed 75°C per UL listing of typical HVAC equipment. Ambient correction per NEC Table 310.15(B)(1). <span class="cite">NEC 440.4(B), 110.14(C)</span></p>
+</div></section>
+
+<section><h2>2 &nbsp;Results</h2><div class="body">
+ <table id="out"></table>
+ <p style="margin-top:12px"><button onclick="window.print()">Print / save verification sheet</button></p>
+</div></section>
+
+<section><h2>3 &nbsp;Reviewer verification block</h2><div class="body">
+ <div class="warnbox"><b>A plans examiner checks:</b> (1) conductor ampacity ≥ MCA after ambient correction — NEC 440.4(B), Table 310.16, Table 310.15(B)(1); (2) OCPD ≤ nameplate MOCP — NEC 440.22; (3) disconnecting means within sight — NEC 440.14; (4) 125 V service receptacle within 25 ft of equipment — NEC 210.63 / IMC 306.5.1; (5) equipment grounding conductor sized per NEC 250.122. Voltage drop limits are a design recommendation (3% branch / 5% total), not a code mandate in most jurisdictions — check local amendments.</div>
+</div></section>
+
+</main>
+<footer>Planning aid only — not a substitute for design by a qualified person or review by the AHJ. Copper, 75°C column, THWN-type conductors assumed. No data leaves this page.</footer>
+<script>
+// NEC Table 310.16, 75C copper
+const SIZES=["14","12","10","8","6","4","3","2","1","1/0","2/0","3/0","4/0"];
+const AMP75=[20,25,35,50,65,85,100,115,130,150,175,200,230];
+const CM={"14":4110,"12":6530,"10":10380,"8":16510,"6":26240,"4":41740,"3":52620,"2":66360,"1":83690,"1/0":105600,"2/0":133100,"3/0":167800,"4/0":211600};
+// NEC 250.122 EGC (copper) by OCPD rating
+function egc(ocpd){const t=[[15,"14"],[20,"12"],[60,"10"],[100,"8"],[200,"6"],[300,"4"],[400,"3"],[500,"2"]];for(const[a,s]of t){if(ocpd<=a)return s;}return "1/0";}
+const sel=document.getElementById('excond');
+SIZES.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent="#"+s+" AWG Cu";sel.appendChild(o);});
+sel.value="10";
+function row(l,v,c,cls){return `<tr><td class="l">${l}</td><td class="${cls||''}">${v}</td><td class="l">${c}</td></tr>`;}
+function calc(){
+ const mca=+document.getElementById('mca').value||0;
+ const mocp=+document.getElementById('mocp').value||0;
+ const [v,ph]=document.getElementById('volt').value.split('-').map(Number);
+ const L=+document.getElementById('clen').value||0;
+ const ex=+document.getElementById('exbrk').value||0;
+ const exc=document.getElementById('excond').value;
+ const k=+document.getElementById('derate').value;
+ let html='<tr><th class="l" style="width:34%">Check</th><th style="width:22%">Result</th><th class="l">Code basis</th></tr>';
+ // min conductor
+ let mi=-1;
+ for(let i=0;i<SIZES.length;i++){if(AMP75[i]*k>=mca){mi=i;break;}}
+ const minsz=mi>=0?SIZES[mi]:'>4/0';
+ html+=row('Minimum conductor for MCA '+mca+' A'+(k<1?' (ambient-corrected ×'+k+')':''),
+  '#'+minsz+' AWG Cu ('+(mi>=0?(AMP75[mi]*k).toFixed(0):'—')+' A)','Table 310.16 (75°C col.) ≥ MCA per 440.4(B)'+(k<1?'; corrected per 310.15(B)(1)':''));
+ // breaker check
+ if(ex){
+  const needs=ex<mocp&&mocp>0;
+  html+=row('Existing '+ex+' A breaker vs required MOCP '+mocp+' A',
+   ex===mocp?'MATCHES':(needs?'REPLACE with '+mocp+' A':'REVIEW — existing exceeds MOCP'),
+   'OCPD must not exceed nameplate MOCP — NEC 440.22; undersized OCPD nuisance-trips at MCA',
+   ex===mocp?'pass':(needs?'warnj':'fail'));
+ }
+ // existing conductor check
+ if(exc){
+  const i=SIZES.indexOf(exc);
+  const ok=AMP75[i]*k>=mca;
+  html+=row('Existing #'+exc+' Cu at '+ (AMP75[i]*k).toFixed(0) +' A vs MCA '+mca+' A',
+   ok?'ADEQUATE — no re-pull':'RE-PULL — upsize to #'+minsz,
+   'Table 310.16; ampacity must be ≥ MCA (440.4(B))',ok?'pass':'fail');
+ }
+ // voltage drop at min conductor and at existing
+ function vd(sz){const cm=CM[sz];if(!cm||!L||!mca)return null;
+  const K=12.9; const mult=ph===3?1.732:2;
+  return mult*K*mca*L/cm;}
+ const dmin=vd(exc||minsz);
+ if(dmin!==null){
+  const pct=dmin/v*100;
+  html+=row('Voltage drop on #'+(exc||minsz)+' at MCA over '+L+' ft one-way',
+   dmin.toFixed(1)+' V = '+pct.toFixed(1)+'%',
+   'VD = '+(ph===3?'1.732':'2')+'×12.9×I×L/CM. Recommendation ≤3% branch (informational note)',
+   pct<=3?'pass':'warnj');
+  if(pct>3){
+   // find size meeting 3%
+   let ui=-1;
+   for(let i=0;i<SIZES.length;i++){const d=vd(SIZES[i]);if(d!==null&&d/v*100<=3&&AMP75[i]*k>=mca){ui=i;break;}}
+   if(ui>=0)html+=row('Size meeting both ampacity and 3% drop','#'+SIZES[ui]+' AWG Cu','Design recommendation, not a code minimum','');
+  }
+ }
+ html+=row('Equipment grounding conductor for '+mocp+' A OCPD','#'+egc(mocp)+' AWG Cu','NEC Table 250.122');
+ html+=row('Service receptacle within 25 ft of unit','REQUIRED — verify on roof','NEC 210.63; IMC 306.5.1 (125 V, GFCI)','warnj');
+ html+=row('Disconnect within sight of unit','verify on roof','NEC 440.14');
+ document.getElementById('out').innerHTML=html;
+}
+calc();
+</script>
+</body>
+</html>
