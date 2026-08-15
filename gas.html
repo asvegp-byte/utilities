@@ -38,14 +38,44 @@ footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:v
  button{display:none}body{background:#fff}section{break-inside:avoid;border-color:#999}
  .verifyonly{display:block!important}}
 .verifyonly{display:none}
+details.guide{margin:16px 0;border:1px solid #b9c6dd;border-radius:6px;background:#fff;overflow:hidden}
+details.guide summary{cursor:pointer;background:var(--light);color:var(--navy);font-weight:bold;padding:10px 14px;font-size:14px}
+details.guide .gb{padding:12px 16px;font-size:13.5px}
+details.guide ol{margin:6px 0 10px;padding-left:22px}
+details.guide li{margin:5px 0}
+details.guide .tip{background:var(--yel);border-radius:4px;padding:8px 12px;margin:8px 0;font-size:12.5px}
+details.guide .dont{color:#a30000;font-weight:bold}
+@media print{details.guide{display:none}}
 </style>
 </head>
 <body>
 <header>
+ <a href="index.html" style="color:#d9e2f3;font-size:13px;text-decoration:none">&#8592; All calculators</a>
  <h1>Gas Piping Sizer — Longest Length Method</h1>
  <p>2018 IFGC §402.4.1 &nbsp;•&nbsp; Natural gas &nbsp;•&nbsp; Planning aid — every output cites the table a reviewer should check it against</p>
 </header>
 <main>
+
+<details class="guide"><summary>&#128247; New to this? Field capture guide — what to measure and photograph before you can use this tool</summary><div class="gb">
+<b>At the gas meter:</b>
+<ol>
+<li><b>Photograph the meter data plate.</b> It shows the badged capacity (CFH) and often the delivery pressure class.</li>
+<li><b>Find the pressure.</b> Look for a regulator at the meter outlet. One regulator at the meter usually means a low-pressure (7 in. w.c.) system. A second, smaller regulator at each appliance ("pounds-to-inches") means a 2-psi system — this tool's tables then apply only downstream of those appliance regulators.</li>
+</ol>
+<b>Walking the pipe:</b>
+<ol>
+<li><b>Trace the run</b> from the meter to the farthest appliance. Tape or wheel every horizontal foot AND every vertical rise. Do not eyeball it.</li>
+<li><b>Measure pipe size at each section.</b> Measure the outside circumference with a flexible tape and divide by 3.14, or use a pipe caliper. Steel: 1/2" nominal is ~0.84" OD, 3/4" is ~1.05", 1" is ~1.32", 1-1/4" is ~1.66", 1-1/2" is ~1.90", 2" is ~2.38". <span class="dont">The flexible connector at the appliance is NOT the pipe size — measure the rigid pipe upstream of the shutoff valve.</span></li>
+<li><b>Sketch the tree.</b> Draw the meter, every tee, and which appliance each branch feeds. Each pipe between tees is one "section" in this tool.</li>
+<li><b>Count fittings per section</b> (elbows and tees), or accept the 50% default allowance.</li>
+</ol>
+<b>At each appliance:</b>
+<ol>
+<li><b>Photograph the nameplate</b> and record the gas INPUT in BTU/hr or MBH. <span class="dont">Input, not output</span> — output is roughly 80% of input on standard equipment, and using it undersizes the pipe. If the plate shows both, input is the larger number.</li>
+<li>Note the shutoff valve location (must be within 6 ft, same space — IFGC 409.5.1) and whether a sediment trap exists (IFGC 408.4).</li>
+</ol>
+<div class="tip"><b>Rule of thumb for sanity-checking:</b> at 7 in. w.c., a 3/4" steel line maxes out around 100–250 MBH depending on length; 1-1/4" around 275–650 MBH. If your measurement implies something wildly off those ranges, re-measure the pipe.</div>
+</div></details>
 
 <section><h2>1 &nbsp;System parameters</h2><div class="body">
  <div class="grid g4">
@@ -90,7 +120,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:v
 </div></section>
 
 </main>
-<footer>Planning aid only — not a substitute for design by a qualified person or review by the AHJ. Confirm local amendments (e.g., City of Show Low gas test: 3 psi / 10 min on a 1/10-lb increment gauge). No data leaves this page; everything runs in your browser.</footer>
+<footer>Planning aid only — not a substitute for design by a qualified person or review by the AHJ. Confirm local amendments — many jurisdictions publish their own gas test specifications. No data leaves this page; everything runs in your browser.</footer>
 <script>
 const LEN=[10,20,30,40,50,60,70,80,90,100,125,150,175,200];
 const STEEL_SIZES=["1/2","3/4","1","1-1/4","1-1/2","2","2-1/2","3"];

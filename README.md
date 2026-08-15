@@ -31,7 +31,7 @@ Only if you want things static hosting cannot do: saving jobs between sessions a
 
 ## Verify before trusting
 
-The capacity and ampacity tables are transcribed. Before any output goes on a permit drawing, check the cited cell against the printed code. Jurisdictions amend codes — e.g., City of Show Low publishes its own gas test spec (3 psi / 10 min on a 1/10-lb gauge).
+The capacity and ampacity tables are transcribed. Before any output goes on a permit drawing, check the cited cell against the printed code. Jurisdictions amend codes — check the AHJ's published requirements and local test specifications.
 
 ## Disclaimer
 

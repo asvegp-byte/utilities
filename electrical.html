@@ -32,14 +32,44 @@ td.l,th.l{text-align:left}
 button{background:var(--navy);color:#fff;border:0;border-radius:5px;padding:9px 18px;font:inherit;cursor:pointer}
 footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--grey)}
 @media print{header{background:#fff;color:#000;border-bottom:2px solid #000}header p{color:#333}button{display:none}body{background:#fff}section{break-inside:avoid}}
+details.guide{margin:16px 0;border:1px solid #b9c6dd;border-radius:6px;background:#fff;overflow:hidden}
+details.guide summary{cursor:pointer;background:var(--light);color:var(--navy);font-weight:bold;padding:10px 14px;font-size:14px}
+details.guide .gb{padding:12px 16px;font-size:13.5px}
+details.guide ol{margin:6px 0 10px;padding-left:22px}
+details.guide li{margin:5px 0}
+details.guide .tip{background:var(--yel);border-radius:4px;padding:8px 12px;margin:8px 0;font-size:12.5px}
+details.guide .dont{color:#a30000;font-weight:bold}
+@media print{details.guide{display:none}}
 </style>
 </head>
 <body>
 <header>
+ <a href="index.html" style="color:#d9e2f3;font-size:13px;text-decoration:none">&#8592; All calculators</a>
  <h1>HVAC Branch Circuit Checker</h1>
  <p>2017 NEC Articles 440, 310, 210 &nbsp;•&nbsp; Copper conductors, 75°C terminations &nbsp;•&nbsp; Planning aid with per-line code citations</p>
 </header>
 <main>
+
+<details class="guide"><summary>&#128247; New to this? Field capture guide — what to measure and photograph before you can use this tool</summary><div class="gb">
+<b>At the unit (power OFF and verified dead before opening anything):</b>
+<ol>
+<li><b>Photograph the nameplate.</b> You need three values: voltage/phase (e.g., 208-230/3), <b>MCA</b> (Minimum Circuit Ampacity), and <b>MOCP</b> (Maximum Overcurrent Protection, sometimes "Max Fuse/Ckt Bkr"). These are printed exactly with those labels.</li>
+<li><b>Photograph the disconnect</b> and note its rating and whether it is within sight of the unit.</li>
+<li><b>Read the existing conductor size.</b> Wire insulation is printed with the size (e.g., "10 AWG") every foot or two — read it at the disconnect or whip. If unreadable, compare against a wire gauge card. <span class="dont">Do not guess from thickness — insulation types differ.</span></li>
+</ol>
+<b>At the panel:</b>
+<ol>
+<li><b>Photograph the panel directory and the breaker</b> serving the unit. Record the breaker's marked amperage (printed on the handle).</li>
+<li><b>Note the panel's spare capacity</b> — open slots and bus rating from the panel label — in case breakers must be upsized.</li>
+</ol>
+<b>The run:</b>
+<ol>
+<li><b>Measure one-way circuit length</b> from panel to unit along the actual routing (up walls, across the roof), not the straight-line distance.</li>
+<li><b>Note the raceway type</b> — conduit (which size?), MC cable, or free air. This determines whether a re-pull is even possible without new raceway.</li>
+<li><b>Check for a service receptacle</b> within 25 ft of the unit (NEC 210.63). Note if none exists — one will be required.</li>
+</ol>
+<div class="tip"><b>Why MCA and not RLA:</b> the manufacturer already computed MCA with the 125% factor for the largest motor. Size conductors to MCA; set the breaker to MOCP. You never need to do the motor math yourself on packaged equipment.</div>
+</div></details>
 
 <section><h2>1 &nbsp;Unit nameplate & circuit data</h2><div class="body">
  <div class="grid">

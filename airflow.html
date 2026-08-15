@@ -34,14 +34,49 @@ button{background:var(--navy);color:#fff;border:0;border-radius:5px;padding:9px 
 button.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}
 footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:var(--grey)}
 @media print{header{background:#fff;color:#000;border-bottom:2px solid #000}button{display:none}body{background:#fff}section{break-inside:avoid}}
+details.guide{margin:16px 0;border:1px solid #b9c6dd;border-radius:6px;background:#fff;overflow:hidden}
+details.guide summary{cursor:pointer;background:var(--light);color:var(--navy);font-weight:bold;padding:10px 14px;font-size:14px}
+details.guide .gb{padding:12px 16px;font-size:13.5px}
+details.guide ol{margin:6px 0 10px;padding-left:22px}
+details.guide li{margin:5px 0}
+details.guide .tip{background:var(--yel);border-radius:4px;padding:8px 12px;margin:8px 0;font-size:12.5px}
+details.guide .dont{color:#a30000;font-weight:bold}
+@media print{details.guide{display:none}}
 </style>
 </head>
 <body>
 <header>
+ <a href="index.html" style="color:#d9e2f3;font-size:13px;text-decoration:none">&#8592; All calculators</a>
  <h1>Airflow & Building Balance Checker</h1>
  <p>2018 IMC §403 ventilation &nbsp;•&nbsp; TAB acceptance ±10% &nbsp;•&nbsp; Supply / OA / exhaust reconciliation with building pressure verdict</p>
 </header>
 <main>
+
+<details class="guide"><summary>&#128247; New to this? Field capture guide — what to measure before you can use this tool</summary><div class="gb">
+<b>Before the site visit:</b>
+<ol>
+<li><b>Get the design numbers</b> if they exist — mechanical drawings or a previous TAB report. Design values from drawings always beat the CFM/ton assumption.</li>
+<li><b>Record each unit's tonnage</b> from the nameplate or model number (nominal tons ≈ cooling BTU/hr ÷ 12,000; a "060" in a model number is usually 5 tons, "090" is 7.5).</li>
+</ol>
+<b>Measuring supply airflow (pick one method and note which you used):</b>
+<ol>
+<li><b>Flow hood over each diffuser</b>, summed per unit — the common approach for small commercial.</li>
+<li><b>Duct traverse</b> with a pitot or hot-wire anemometer where a straight duct section exists.</li>
+<li><b>Coil face velocity</b> average × coil area, if the unit interior is accessible.</li>
+</ol>
+<b>Measuring outside air:</b>
+<ol>
+<li>Measure directly at the OA intake / hood with the economizer at its minimum position, or</li>
+<li>Derive by temperature: OA% ≈ (return temp − mixed temp) ÷ (return temp − outdoor temp) × 100, then OA CFM = OA% × supply CFM. Note the three temperatures you used.</li>
+</ol>
+<b>Exhaust and building pressure:</b>
+<ol>
+<li><b>Measure each exhaust fan</b> at the inlet grille or discharge.</li>
+<li><b>Measure building pressure</b> across an exterior door with a manometer (record which door, doors closed, HVAC running in normal occupied mode).</li>
+<li><b>Run everything in its normal occupied state</b> while measuring — economizers at minimum position, exhaust fans as they run during business hours. <span class="dont">Measurements with a unit off or a hood down are not comparable to design.</span></li>
+</ol>
+<div class="tip"><b>Sanity check:</b> measured supply should land within ~±10% of design. Below 85%, look for dirty filters, closed dampers, slipping belts, or duct leakage before concluding the unit is undersized.</div>
+</div></details>
 
 <section><h2>1 &nbsp;Design basis</h2><div class="body">
  <div class="grid">
@@ -49,7 +84,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 22px 40px;font-size:12px;color:v
   <div><label>Design OA fraction (% of supply)</label><input class="field" id="oaf" type="number" value="20" oninput="calc()"></div>
   <div><label>TAB acceptance tolerance (±%)</label><input class="field" id="tol" type="number" value="10" oninput="calc()"></div>
  </div>
- <p class="note">400 CFM/ton and 20% OA are common design assumptions where mechanical drawings are unavailable (the basis Airadigm used at FHS-1308). If engineered drawings exist, enter their values instead — drawings govern. Actual OA minimums come from IMC Table 403.3.1.1 by occupancy and floor area. <span class="cite">IMC 403.3</span></p>
+ <p class="note">400 CFM/ton and 20% OA are common design assumptions where mechanical drawings are unavailable — the fallback convention many TAB firms use. If engineered drawings exist, enter their values instead — drawings govern. Actual OA minimums come from IMC Table 403.3.1.1 by occupancy and floor area. <span class="cite">IMC 403.3</span></p>
 </div></section>
 
 <section><h2>2 &nbsp;Supply units</h2><div class="body">
